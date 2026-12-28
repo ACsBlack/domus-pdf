@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; img-src 'self' data: blob:; font-src 'self' data: blob:">
+  <title>Domus PDF</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="viewer.css">
+  <link rel="stylesheet" href="organizer.css">
+  <link rel="stylesheet" href="editor.css">
+  <link rel="stylesheet" href="form.css">
+  <script src="renderer.js" defer></script>
+  <script type="module" src="viewer.js"></script>
+  <script type="module" src="organizer.js"></script>
+  <script type="module" src="editor.js"></script>
+  <script type="module" src="form-ui.js"></script>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark">D<span>.</span></div><div><strong>domus<span>PDF</span></strong><small>SUAS FERRAMENTAS PDF</small></div></div>
+      <div class="sidebar-label">ESPAÇO DE TRABALHO</div>
+      <button type="button" class="nav-item" id="nav-viewer"><span class="nav-icon">▤</span> Visualizar PDF <span class="nav-arrow">›</span></button>
+      <button type="button" class="nav-item active" id="nav-merge" aria-current="page"><span class="nav-icon">▧</span> Unir PDF <span class="nav-arrow">›</span></button>
+      <button type="button" class="nav-item" id="nav-organizer"><span class="nav-icon">▦</span> Organizar páginas <span class="nav-arrow">›</span></button>
+      <button type="button" class="nav-item" id="nav-editor"><span class="nav-icon">✎</span> Editar PDF <span class="nav-arrow">›</span></button>
+      <button type="button" class="nav-item" id="nav-form"><span class="nav-icon">☷</span> Preparar formulário <span class="nav-arrow">›</span></button>
+      <div class="sidebar-note"><div class="note-icon">✦</div><strong>Mais simplicidade<br>para o seu dia.</strong><p>Suas ferramentas de PDF em um só lugar.</p><span>FEITO PARA VOCÊ</span></div>
+      <div class="sidebar-footer"><span class="privacy-icon">◈</span><div><strong>Seus arquivos são seus</strong><small>Processamento local e privado</small></div></div>
+    </aside>
+    <main>
+      <header class="topbar"><div><span class="breadcrumb">Ferramentas</span><span class="chevron">/</span><strong id="current-tool">Unir PDF</strong></div><span class="local-badge"><span></span> TRABALHO LOCAL</span></header>
+      <div class="content" id="merge-screen">
+        <div class="heading"><div><div class="eyebrow"><span>✦</span> SIMPLES ASSIM</div><h1>Unir PDF<span>.</span></h1><p>Todos os seus arquivos, em um só lugar.</p></div><div class="heading-art" aria-hidden="true"><div class="art-sheet back"></div><div class="art-sheet middle"></div><div class="art-sheet front"><span>PDF</span><i></i><i></i><i></i></div><div class="art-sparkle">✦</div></div></div>
+        <section class="workspace" aria-label="Unir arquivos PDF">
+          <div class="section-header"><div><h2>Seus arquivos</h2><p>Adicione os PDFs e organize na ordem desejada.</p></div><span class="count" id="file-count">0 arquivos</span></div>
+          <div class="dropzone" id="dropzone">
+            <div class="upload-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 16V4m-4 4 4-4 4 4M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></div>
+            <h3>Arraste seus PDFs para cá</h3><p>ou escolha os arquivos no seu computador</p>
+            <button type="button" class="button secondary" id="select-files"><span>＋</span> Selecionar arquivos</button>
+            <small>Você pode adicionar vários arquivos de uma vez</small>
+          </div>
+          <div id="list-container" class="list-container" hidden><div class="list-heading"><span>ORDEM DOS ARQUIVOS</span><button type="button" class="text-button" id="clear-files">Limpar lista</button></div><ol id="file-list" class="file-list"></ol><p class="list-tip">Use as setas para mudar a ordem dos arquivos.</p></div>
+          <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+          <div class="workspace-footer"><div class="secure"><span>◇</span><div><strong>Privado do começo ao fim</strong><small>Seus arquivos não saem do computador.</small></div></div><button type="button" class="button primary" id="merge" disabled>Unir arquivos <span>→</span></button></div>
+        </section>
+        <div class="bottom-caption"><span>✦</span> Menos tempo organizando. Mais tempo criando.</div>
+      </div>
+      <div class="content viewer-content" id="viewer-screen" hidden>
+        <div class="viewer-heading"><div><div class="eyebrow"><span>✦</span> LEITURA SEM COMPLICAÇÃO</div><h1>Visualizar PDF<span>.</span></h1><p>Abra e explore seus documentos com tranquilidade.</p></div><button type="button" class="button secondary" id="open-pdf"><span>＋</span> Abrir PDF</button></div>
+        <section class="viewer-workspace" aria-label="Visualizador de PDF">
+          <div class="viewer-toolbar">
+            <div class="viewer-file"><span class="pdf-icon">PDF</span><div><strong id="viewer-filename">Nenhum arquivo aberto</strong><small id="viewer-file-detail">Escolha um PDF para começar</small></div></div>
+            <div class="viewer-controls" aria-label="Controles do visualizador">
+              <button type="button" class="icon-button" id="previous-page" aria-label="Página anterior" title="Página anterior" disabled>‹</button>
+              <span class="page-indicator" id="page-indicator">0 / 0</span>
+              <button type="button" class="icon-button" id="next-page" aria-label="Próxima página" title="Próxima página" disabled>›</button>
+              <span class="toolbar-separator"></span>
+              <button type="button" class="icon-button" id="zoom-out" aria-label="Diminuir zoom" title="Diminuir zoom" disabled>−</button>
+              <span class="zoom-indicator" id="zoom-indicator">100%</span>
+              <button type="button" class="icon-button" id="zoom-in" aria-label="Aumentar zoom" title="Aumentar zoom" disabled>＋</button>
+            </div>
+          </div>
+          <div id="viewer-notice" class="viewer-notice" role="status" aria-live="polite" hidden></div>
+          <div class="viewer-stage" id="viewer-stage">
+            <div class="viewer-empty" id="viewer-empty"><div class="upload-icon">▤</div><h3>Um espaço para suas ideias</h3><p>Abra um PDF para visualizar suas páginas aqui.</p><button type="button" class="button primary" id="open-pdf-empty">Abrir um PDF <span>→</span></button></div>
+            <canvas id="pdf-canvas" aria-label="Página do PDF" hidden></canvas>
+          </div>
+        </section>
+        <div class="bottom-caption"><span>✦</span> Seus documentos permanecem no seu computador.</div>
+      </div>
+      <div class="content organizer-content" id="organizer-screen" hidden>
+        <div class="viewer-heading"><div><div class="eyebrow"><span>✦</span> TUDO NO SEU LUGAR</div><h1>Organizar páginas<span>.</span></h1><p>Reordene, gire ou remova páginas do seu PDF.</p></div><button type="button" class="button secondary" id="organizer-open"><span>＋</span> Abrir PDF</button></div>
+        <section class="organizer-workspace" aria-label="Organizador de páginas">
+          <div class="organizer-header"><div class="viewer-file"><span class="pdf-icon">PDF</span><div><strong id="organizer-filename">Nenhum arquivo aberto</strong><small id="organizer-detail">Escolha um PDF para começar</small></div></div><button type="button" class="button secondary" id="organizer-undo" disabled>↶ Desfazer</button></div>
+          <div id="organizer-notice" class="viewer-notice" role="status" aria-live="polite" hidden></div>
+          <div id="organizer-empty" class="organizer-empty"><div class="upload-icon">▦</div><h3>Um documento do seu jeito</h3><p>Escolha um PDF para organizar suas páginas.</p><button type="button" class="button primary" id="organizer-open-empty">Abrir um PDF <span>→</span></button></div>
+          <div id="organizer-pages" hidden><div class="organizer-tip">Arraste as páginas ou use as setas para mudar a ordem. Assinaturas digitais não serão válidas no novo PDF.</div><ol id="organizer-list" class="organizer-list" aria-label="Páginas do PDF"></ol></div>
+          <div class="organizer-footer"><div class="secure"><span>◇</span><div><strong>Seu original fica protegido</strong><small>Salve as alterações em outro arquivo PDF.</small></div></div><button type="button" class="button primary" id="organizer-save" disabled>Salvar PDF <span>→</span></button></div>
+        </section>
+        <div class="bottom-caption"><span>✦</span> Seus arquivos permanecem no seu computador.</div>
+      </div>
+      <div class="content editor-content" id="editor-screen" hidden>
+        <div class="viewer-heading"><div><div class="eyebrow"><span>✦</span> DEIXE SUA MARCA</div><h1>Editar PDF<span>.</span></h1><p>Adicione texto, imagens, anotações e destaques.</p></div><button type="button" class="button secondary" id="editor-open"><span>＋</span> Abrir PDF</button></div>
+        <section class="editor-workspace" aria-label="Editor de PDF">
+          <div class="editor-header"><div class="viewer-file"><span class="pdf-icon">PDF</span><div><strong id="editor-filename">Nenhum arquivo aberto</strong><small id="editor-detail">Escolha um PDF para começar</small></div></div><button type="button" class="button secondary" id="editor-undo" disabled>↶ Desfazer</button></div>
+          <div id="editor-notice" class="viewer-notice" role="status" aria-live="polite" hidden></div>
+          <div id="editor-empty" class="organizer-empty"><div class="upload-icon">✎</div><h3>Suas ideias no documento</h3><p>Escolha um PDF para começar a editar.</p><button type="button" class="button primary" id="editor-open-empty">Abrir um PDF <span>→</span></button></div>
+          <div id="editor-workarea" hidden>
+            <div class="editor-toolbar" aria-label="Ferramentas de edição">
+              <button type="button" class="editor-tool active" data-tool="text" aria-pressed="true">T Texto</button>
+              <button type="button" class="editor-tool" data-tool="image" aria-pressed="false">▧ Imagem</button>
+              <button type="button" class="editor-tool" data-tool="note" aria-pressed="false">▤ Anotação</button>
+              <button type="button" class="editor-tool" data-tool="highlight" aria-pressed="false">▰ Destaque</button>
+              <div class="editor-navigation"><button type="button" class="icon-button" id="editor-previous" aria-label="Página anterior" disabled>‹</button><span id="editor-page-indicator">0 / 0</span><button type="button" class="icon-button" id="editor-next" aria-label="Próxima página" disabled>›</button><span class="toolbar-separator"></span><button type="button" class="icon-button" id="editor-zoom-out" aria-label="Diminuir zoom" disabled>−</button><span id="editor-zoom-indicator">100%</span><button type="button" class="icon-button" id="editor-zoom-in" aria-label="Aumentar zoom" disabled>＋</button></div>
+            </div>
+            <div class="editor-options"><div id="editor-text-options"><label for="editor-text">Texto</label><input id="editor-text" type="text" placeholder="Digite o texto a adicionar"><label for="editor-font-size">Tamanho</label><input id="editor-font-size" type="number" min="6" max="96" value="16"></div><div id="editor-image-options" hidden><label for="editor-image">Imagem PNG ou JPEG</label><input id="editor-image" type="file" accept="image/png,image/jpeg"><label for="editor-image-width">Largura</label><input id="editor-image-width" type="number" min="20" max="1000" value="150"></div><div id="editor-note-options" hidden><label for="editor-note">Comentário</label><input id="editor-note" type="text" placeholder="Digite sua anotação"></div><div id="editor-highlight-options" hidden>Destaque manual: arraste sobre a área de texto.</div><span id="editor-instruction">Digite o texto e clique na página para adicioná-lo.</span></div>
+            <div class="editor-stage" id="editor-stage"><div class="editor-page" id="editor-page"><canvas id="editor-canvas" aria-label="Página em edição"></canvas><div id="editor-overlay" class="editor-overlay" aria-label="Área de edição"></div></div></div>
+          </div>
+          <div class="organizer-footer"><div class="secure"><span>◇</span><div><strong>Seu original fica protegido</strong><small>O PDF editado será salvo em outro arquivo.</small></div></div><button type="button" class="button primary" id="editor-save" disabled>Salvar PDF <span>→</span></button></div>
+        </section>
+        <div class="bottom-caption"><span>✦</span> Seus arquivos permanecem no seu computador.</div>
+      </div>
+      <div class="content editor-content" id="form-screen" hidden>
+        <div class="viewer-heading"><div><div class="eyebrow"><span>✦</span> CAMPOS INTERATIVOS</div><h1>Preparar formulário<span>.</span></h1><p>Crie campos preenchíveis e revise sugestões detectadas localmente.</p></div><button type="button" class="button secondary" id="form-open"><span>＋</span> Abrir PDF</button></div>
+        <section class="editor-workspace" aria-label="Preparar formulário">
+          <div class="editor-header"><div class="viewer-file"><span class="pdf-icon">PDF</span><div><strong id="form-filename">Nenhum arquivo aberto</strong><small id="form-detail">Escolha um PDF para começar</small></div></div><button type="button" class="button secondary" id="form-gov">Abrir gov.br ↗</button></div>
+          <div id="form-notice" class="viewer-notice" role="status" aria-live="polite" hidden></div>
+          <div id="form-empty" class="organizer-empty"><div class="upload-icon">☷</div><h3>Um formulário para preencher</h3><p>Abra um PDF para adicionar campos interativos.</p><button type="button" class="button primary" id="form-open-empty">Abrir um PDF <span>→</span></button></div>
+          <div id="form-workarea" hidden>
+            <div class="editor-toolbar">
+              <label for="form-type">Novo campo</label><select id="form-type"><option value="text">Texto</option><option value="checkbox">Caixa de seleção</option><option value="radio">Botão de opção</option><option value="dropdown">Lista suspensa</option><option value="signature">Campo de assinatura</option></select>
+              <button type="button" class="button secondary" id="form-detect">Detectar nesta página</button>
+              <div class="editor-navigation"><button type="button" class="icon-button" id="form-previous" aria-label="Página anterior">‹</button><span id="form-page-indicator">0 / 0</span><button type="button" class="icon-button" id="form-next" aria-label="Próxima página">›</button><span class="toolbar-separator"></span><button type="button" class="icon-button" id="form-zoom-out" aria-label="Diminuir zoom">−</button><span id="form-zoom-indicator">100%</span><button type="button" class="icon-button" id="form-zoom-in" aria-label="Aumentar zoom">＋</button></div>
+            </div>
+            <div class="form-tip">Arraste na página para criar um campo. Para opções de um mesmo grupo, use o mesmo nome e valores diferentes. O OCR usa pistas do texto e pode não encontrar todos os campos.</div>
+            <div class="form-layout">
+              <div class="editor-stage" id="form-stage"><div class="editor-page" id="form-page"><canvas id="form-canvas" aria-label="Página do formulário"></canvas><div id="form-overlay" class="form-overlay" aria-label="Área de criação de campos"></div></div></div>
+              <aside class="form-panel"><h3>Campos desta página</h3><div id="form-list" class="form-list"></div><div id="form-properties" hidden>
+                <h3>Propriedades</h3><label for="form-name">Nome do campo</label><input id="form-name" type="text">
+                <div id="form-value-row" hidden><label for="form-value">Valor desta opção</label><input id="form-value" type="text"></div>
+                <div id="form-options-row" hidden><label for="form-options">Opções (uma por linha)</label><textarea id="form-options" rows="4"></textarea></div>
+                <div class="form-dimensions"><label>X<input id="form-x" type="number" min="0"></label><label>Y<input id="form-y" type="number" min="0"></label><label>Largura<input id="form-width" type="number" min="5"></label><label>Altura<input id="form-height" type="number" min="5"></label></div>
+                <button type="button" class="button secondary" id="form-apply">Aplicar propriedades</button><button type="button" class="text-button" id="form-revert">Cancelar alterações</button><button type="button" class="button secondary" id="form-accept" hidden>Aceitar sugestão</button><button type="button" class="text-button form-remove" id="form-remove">Remover campo</button>
+              </div></aside>
+            </div>
+          </div>
+          <div class="organizer-footer"><div class="secure"><span>◇</span><div><strong>Original protegido</strong><small>Revise as sugestões e salve em outro arquivo.</small></div></div><button type="button" class="button primary" id="form-save" disabled>Salvar formulário <span>→</span></button></div>
+        </section><div class="bottom-caption"><span>✦</span> OCR local. A assinatura no gov.br é feita no portal, com sua conta.</div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
